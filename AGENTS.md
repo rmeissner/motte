@@ -7,16 +7,16 @@ Motte is a collection of Kotlin Multiplatform libraries for building key managem
 
 ## Project layout
 
-Gradle project with two modules (`settings.gradle.kts`), package root `dev.rimeissner.motte`. Targets are JVM and iOS (`iosX64`, `iosArm64`, `iosSimulatorArm64`).
+Gradle project with two modules (`settings.gradle.kts`), package root `dev.rimeissner.motte`. Targets are JVM, Android (`shared` only, `com.android.kotlin.multiplatform.library`, `minSdk` 24) and iOS (`iosX64`, `iosArm64`, `iosSimulatorArm64`). Building `shared` needs an Android SDK (`ANDROID_HOME` or `sdk.dir` in the git-ignored `local.properties`).
 
 - `shared/`: core building blocks, one package per topic under `dev.rimeissner.motte`: `signing`, `encryption`, `keys`, `mnemonics`, `encoding`, `math`, `solidity` (ABI encoding/decoding), `graphics`, `utils`.
 - `safe/`: Safe transaction service API (`safe.api`, `safe.api.txs`) and Safe actions (`safe.actions`). Builds on `shared`.
-- `rust/`: Cargo workspace with `motte-leansphincs`, a UniFFI wrapper over the leanSphincs signers. `shared` builds it with cargo, generates the Kotlin bindings (`dev.rimeissner.motte.leansphincs.ffi`, not committed) into `shared/build/generated/uniffi` and bundles the host native library into the `jvm` target. Needs rustup; the toolchain is pinned in `rust/rust-toolchain.toml`.
+- `rust/`: Cargo workspace with `motte-leansphincs`, a UniFFI wrapper over the leanSphincs signers. `shared` builds it with cargo, generates the Kotlin bindings (`dev.rimeissner.motte.leansphincs.ffi`, not committed) into `shared/build/generated/uniffi` and bundles the host native library into the `jvm` target (the Android target has no native library yet). Needs rustup; the toolchain is pinned in `rust/rust-toolchain.toml`.
 
 Source sets in each module:
 
 - `commonMain`: platform independent code and `expect` declarations.
-- `jvmMain` / `iosMain`: `actual` implementations (e.g. BouncyCastle based on JVM). `shared` has both, `safe` has `commonMain` only.
+- `jvmCommonMain` (`shared` only, shared by `jvm` and `android`) / `jvmMain` / `androidMain` / `iosMain`: `actual` implementations (e.g. BouncyCastle based on JVM) and the generated UniFFI bindings. `jvmMain` adds the host native library and the JNA jar, `androidMain` the JNA aar. `safe` has `commonMain` only.
 - Tests: `shared/src/jvmTest` (JVM only, mocks in `motte/crypto/mocks`), `safe/src/commonTest` (runs on the JVM in CI).
 
 ## Commands
@@ -29,6 +29,7 @@ Run from the repository root with the Gradle wrapper (a cold start takes a while
 ./gradlew ktlintFormat                            # auto-fix lint violations
 ./gradlew jvmTest                                 # JVM unit tests of all modules
 ./gradlew :shared:jvmTest --tests "<pattern>"     # single test class or method
+./gradlew :shared:assemble                       # builds the Android AAR (shared/build/outputs/aar) and the other artifacts
 ./gradlew allTests                                # all targets (iOS needs macOS)
 ./gradlew publishToMavenLocal                     # publish to the local Maven repository
 (cd rust && cargo clippy --all-targets -- -D warnings && cargo test --release)  # Rust lint and tests
@@ -42,7 +43,7 @@ Notes:
 ## Conventions
 
 - Code style is enforced by ktlint (`ktlint_official` style, configured in `.editorconfig`). Fix violations with `ktlintFormat` or by hand; do not disable or suppress rules to get a green check unless there is a documented reason (as a comment in `.editorconfig`).
-- Platform specific code goes into `jvmMain` / `iosMain` behind `expect`/`actual` declarations from `commonMain`. Prefer `commonMain` whenever possible.
+- Platform specific code goes into `jvmCommonMain` (JVM and Android) / `iosMain` behind `expect`/`actual` declarations from `commonMain`. Prefer `commonMain` whenever possible.
 - Add no new dependencies without a clear reason; versions live in `gradle/libs.versions.toml`.
 - Add tests for new behavior. Never change or delete a test just to make it pass; fix the code or explain why the expectation is wrong.
 - Larger features are planned as epics under `epics/` (one PR per phase).
