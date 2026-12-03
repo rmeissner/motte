@@ -1,0 +1,23 @@
+[package]
+name = "motte-leansphincs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+
+[dependencies]
+uniffi = { version = "0.33", features = ["cli"] }
+thiserror = "2"
+leansphincs-keccak = { git = "https://github.com/nconsigny/SPHINCS-", rev = "61b63f1aa07c630747db080f65fc5f9e23141d2d" }
+leansphincs-s-keccak = { git = "https://github.com/nconsigny/SPHINCS-", rev = "61b63f1aa07c630747db080f65fc5f9e23141d2d" }
+leansphincs-f-keccak = { git = "https://github.com/nconsigny/SPHINCS-", rev = "61b63f1aa07c630747db080f65fc5f9e23141d2d" }
+
+[dev-dependencies]
+sha2 = "0.10"
