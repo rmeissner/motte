@@ -49,5 +49,5 @@ Notes:
 
 - CI (`.github/workflows/ci.yml`) runs `./gradlew ktlintCheck jvmTest` on Ubuntu; both must pass locally before you open a PR.
 - One purpose per PR, ideally around 300 changed lines. Do not mix in unrelated refactoring or formatting.
-- Actions in `.github/workflows/` are allowlisted by commit SHA: reference them by full commit SHA with the release as a comment (`uses: owner/action@<sha> # vX.Y.Z`), keep them current, and list any new or changed action with its SHA in the PR description so it can be allowlisted. Regenerate the workflow lockfile (`.github/workflows/actions.lock`, via `gh actions-lock`) once it exists.
+- Actions in `.github/workflows/` are locked in `.github/workflows/actions.lock`, which pins each one to its commit SHA. After adding, removing or updating an action, regenerate it with `gh actions-lock` (extension `github/gh-actions-lock`); never edit it by hand. Keep actions current and list any new or changed action with its commit SHA in the PR description so it can be allowlisted.
 - `.github/CODEOWNERS` assigns all files to the repository owner.
