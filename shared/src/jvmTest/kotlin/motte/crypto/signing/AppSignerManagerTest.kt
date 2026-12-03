@@ -5,6 +5,9 @@ import dev.rimeissner.motte.keys.Bip32KeyDerivation
 import dev.rimeissner.motte.keys.BouncyHDNodeFactory
 import dev.rimeissner.motte.keys.BouncyKeyEngine
 import dev.rimeissner.motte.keys.EcdsaSignature
+import dev.rimeissner.motte.keys.LeanSphincsKeyDerivation
+import dev.rimeissner.motte.keys.LeanSphincsKeyEngine
+import dev.rimeissner.motte.keys.LeanSphincsVariant
 import dev.rimeissner.motte.mnemonics.BouncyMnemonicsFactory
 import dev.rimeissner.motte.mnemonics.wordlists.ENGLISH_WORD_LIST
 import dev.rimeissner.motte.signing.AppSignerManager
@@ -104,6 +107,28 @@ class AppSignerManagerTest {
                 runBlocking { appSigner.addAuth(auth4, auth1) }
             }
             appSigner.addAuth(auth4, auth2)
+        }
+
+    @Test
+    fun signWithLeanSphincs() =
+        runBlocking {
+            val engine = LeanSphincsKeyEngine(LeanSphincsVariant.LEAN_SPHINCS_S)
+            val manager =
+                AppSignerManager(
+                    generalStorage = generalStorage,
+                    secureStorage = MockSecureStorage(generalStorage),
+                    keyEngine = engine,
+                    keyDerivation = LeanSphincsKeyDerivation(LeanSphincsVariant.LEAN_SPHINCS_S),
+                    mnemonicsFactory = BouncyMnemonicsFactory(ENGLISH_WORD_LIST),
+                    random = SecureRandom().asKotlinRandom(),
+                )
+            val auth = MockAuthorization()
+            manager.addAuth(auth)
+            val message = ByteArray(32) { it.toByte() }
+            val publicKey = manager.publicKey(auth)
+            val signature = manager.sign(message, auth)
+            assertTrue(engine.verify(publicKey, message, signature))
+            assertEquals(LeanSphincsVariant.LEAN_SPHINCS_S.signatureSize, signature.toByteArray().size)
         }
 
     companion object {
