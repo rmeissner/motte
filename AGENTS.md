@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Motte is a collection of Kotlin Multiplatform libraries for building key management crypto apps (see `README.md`).
+
+> [!WARNING]
+> The code is not audited and is security sensitive: it handles signing keys, mnemonics and encryption. Keep changes to key management and crypto code minimal, explain them, and cover them with tests.
+
+## Project layout
+
+Gradle project with two modules (`settings.gradle.kts`), package root `dev.rimeissner.motte`. Targets are JVM and iOS (`iosX64`, `iosArm64`, `iosSimulatorArm64`).
+
+- `shared/`: core building blocks, one package per topic under `dev.rimeissner.motte`: `signing`, `encryption`, `keys`, `mnemonics`, `encoding`, `math`, `solidity` (ABI encoding/decoding), `graphics`, `utils`.
+- `safe/`: Safe transaction service API (`safe.api`, `safe.api.txs`) and Safe actions (`safe.actions`). Builds on `shared`.
+
+Source sets in each module:
+
+- `commonMain`: platform independent code and `expect` declarations.
+- `jvmMain` / `iosMain`: `actual` implementations (e.g. BouncyCastle based on JVM). `shared` has both, `safe` has `commonMain` only.
+- Tests: `shared/src/jvmTest` (JVM only, mocks in `motte/crypto/mocks`), `safe/src/commonTest` (runs on the JVM in CI).
+
+## Commands
+
+Run from the repository root with the Gradle wrapper (a cold start takes a while).
+
+```sh
+./gradlew build                                   # compile and check all modules
+./gradlew ktlintCheck                             # lint, must pass
+./gradlew ktlintFormat                            # auto-fix lint violations
+./gradlew jvmTest                                 # JVM unit tests of all modules
+./gradlew :shared:jvmTest --tests "<pattern>"     # single test class or method
+./gradlew allTests                                # all targets (iOS needs macOS)
+./gradlew publishToMavenLocal                     # publish to the local Maven repository
+```
+
+Notes:
+
+- `safe`'s `TransactionServiceApiTest` calls a live network service, so it needs internet access and may be rate-limited when run locally.
+- iOS targets can only be built and tested on macOS; on Linux use `jvmTest`.
+
+## Conventions
+
+- Code style is enforced by ktlint (`ktlint_official` style, configured in `.editorconfig`). Fix violations with `ktlintFormat` or by hand; do not disable or suppress rules to get a green check unless there is a documented reason (as a comment in `.editorconfig`).
+- Platform specific code goes into `jvmMain` / `iosMain` behind `expect`/`actual` declarations from `commonMain`. Prefer `commonMain` whenever possible.
+- Add no new dependencies without a clear reason; versions live in `gradle/libs.versions.toml`.
+- Add tests for new behavior. Never change or delete a test just to make it pass; fix the code or explain why the expectation is wrong.
+- Larger features are planned as epics under `epics/` (one PR per phase).
+
+## Pull requests
+
+- CI (`.github/workflows/ci.yml`) runs `./gradlew ktlintCheck jvmTest` on Ubuntu; both must pass locally before you open a PR.
+- One purpose per PR, ideally around 300 changed lines. Do not mix in unrelated refactoring or formatting.
+- Actions in `.github/workflows/` are allowlisted by commit SHA: reference them by full commit SHA with the release as a comment (`uses: owner/action@<sha> # vX.Y.Z`), keep them current, and list any new or changed action with its SHA in the PR description so it can be allowlisted. Regenerate the workflow lockfile (`.github/workflows/actions.lock`, via `gh actions-lock`) once it exists.
+- `.github/CODEOWNERS` assigns all files to the repository owner.
