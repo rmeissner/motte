@@ -1,7 +1,7 @@
 package dev.rimeissner.motte.signing
 
 import dev.rimeissner.motte.encoding.checksum
-import dev.rimeissner.motte.keys.HDNodeFactory
+import dev.rimeissner.motte.keys.KeyDerivation
 import dev.rimeissner.motte.keys.KeyEngine
 import dev.rimeissner.motte.keys.KeyPair
 import dev.rimeissner.motte.keys.Signature
@@ -19,11 +19,11 @@ import kotlin.random.Random
  * As part of this a password is required to access the stored mnemonic, the "App Key".
  * The App Key is not stored in the signer manager, rather in Authorizations that can be used with the App Signer Manager.
  */
-class AppSignerManager(
+class AppSignerManager<S : Signature>(
     private val generalStorage: GeneralStorage,
     private val secureStorage: SecureStorage,
-    private val keyEngine: KeyEngine,
-    private val nodeFactory: HDNodeFactory,
+    private val keyEngine: KeyEngine<S>,
+    private val keyDerivation: KeyDerivation,
     private val mnemonicsFactory: MnemonicsFactory,
     private val random: Random,
     private val appSignerId: String = "default",
@@ -54,8 +54,7 @@ class AppSignerManager(
         path: String,
     ): KeyPair {
         val seed = mnemonicsFactory.toSeed(mnemonic)
-        val masterNode = nodeFactory.masterNode(seed)
-        return nodeFactory.derive(masterNode, path).keyPair
+        return keyDerivation.derive(seed, path)
     }
 
     suspend fun isSetup(): Boolean {
@@ -108,7 +107,7 @@ class AppSignerManager(
         data: ByteArray,
         authorization: Authorization,
         path: String = DEFAULT_PATH,
-    ): Signature {
+    ): S {
         keyLock.withLock {
             val keyPair = getKeyPair(authorization, path)
             return keyEngine.sign(keyPair, data)
