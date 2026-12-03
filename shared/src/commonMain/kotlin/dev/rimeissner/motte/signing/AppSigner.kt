@@ -26,18 +26,19 @@ class AppSignerManager(
     private val nodeFactory: HDNodeFactory,
     private val mnemonicsFactory: MnemonicsFactory,
     private val random: Random,
-    private val appSignerId: String = "default"
+    private val appSignerId: String = "default",
 ) {
     private val keyLock = Mutex()
 
-    private fun withId(key: String) = "${key}::${appSignerId}"
+    private fun withId(key: String) = "$key::$appSignerId"
 
     private fun setupAppSignerAndGetKey(): ByteArray {
         // Generate a random app key that is used to encrypt the app signer mnemonic
         val appKey = random.nextBytes(ByteArray(32))
         // Store the checksum of the app key
         generalStorage.putString(
-            withId(ID_ENCRYPTION_KEY_CHECKSUM), checksum(appKey).toHex()
+            withId(ID_ENCRYPTION_KEY_CHECKSUM),
+            checksum(appKey).toHex(),
         )
         // Generate a random app signer mnemonic
         val mnemonic = mnemonicsFactory.generate(MAX_ENTROPY_BITS)
@@ -46,10 +47,12 @@ class AppSignerManager(
         return appKey
     }
 
-    private fun getEncryptionKeyChecksum(): ByteArray? =
-        generalStorage.getString(withId(ID_ENCRYPTION_KEY_CHECKSUM))?.hexToByteArray()
+    private fun getEncryptionKeyChecksum(): ByteArray? = generalStorage.getString(withId(ID_ENCRYPTION_KEY_CHECKSUM))?.hexToByteArray()
 
-    private fun deriveFromMnemonic(mnemonic: String, path: String): KeyPair {
+    private fun deriveFromMnemonic(
+        mnemonic: String,
+        path: String,
+    ): KeyPair {
         val seed = mnemonicsFactory.toSeed(mnemonic)
         val masterNode = nodeFactory.masterNode(seed)
         return nodeFactory.derive(masterNode, path).keyPair
@@ -61,33 +64,40 @@ class AppSignerManager(
         }
     }
 
-    suspend fun addAuth(newAuth: Authorization, existingAuth: Authorization? = null) {
+    suspend fun addAuth(
+        newAuth: Authorization,
+        existingAuth: Authorization? = null,
+    ) {
         keyLock.withLock {
             // Check if we have already an encryption key by checking the presence of a checksum
-            val appKey = getEncryptionKeyChecksum()?.let {
-                // If there is a checksum present, use an existing Authorization to get the key
-                existingAuth?.keyBytes(it)
-                    ?: throw IllegalArgumentException("Missing previous password")
-            } ?: setupAppSignerAndGetKey()
+            val appKey =
+                getEncryptionKeyChecksum()?.let {
+                    // If there is a checksum present, use an existing Authorization to get the key
+                    existingAuth?.keyBytes(it)
+                        ?: throw IllegalArgumentException("Missing previous password")
+                } ?: setupAppSignerAndGetKey()
 
             newAuth.setup(appKey)
         }
     }
 
     private fun getKeyPair(
-        authorization: Authorization, path: String
+        authorization: Authorization,
+        path: String,
     ): KeyPair {
         if (!secureStorage.hasKey(withId(ID_SIGNER_MNEMONIC))) throw IllegalStateException("Signer not setup")
-        val mnemonic = secureStorage.retrieve(withId(ID_SIGNER_MNEMONIC)) {
-            authorization.keyBytes(
-                getEncryptionKeyChecksum() ?: throw IllegalStateException("Signer not setup")
-            )
-        }
+        val mnemonic =
+            secureStorage.retrieve(withId(ID_SIGNER_MNEMONIC)) {
+                authorization.keyBytes(
+                    getEncryptionKeyChecksum() ?: throw IllegalStateException("Signer not setup"),
+                )
+            }
         return deriveFromMnemonic(mnemonic, path)
     }
 
     suspend fun publicKey(
-        authorization: Authorization, path: String = DEFAULT_PATH
+        authorization: Authorization,
+        path: String = DEFAULT_PATH,
     ): ByteArray {
         keyLock.withLock {
             return getKeyPair(authorization, path).publicKey
@@ -95,7 +105,9 @@ class AppSignerManager(
     }
 
     suspend fun sign(
-        data: ByteArray, authorization: Authorization, path: String = DEFAULT_PATH
+        data: ByteArray,
+        authorization: Authorization,
+        path: String = DEFAULT_PATH,
     ): Signature {
         keyLock.withLock {
             val keyPair = getKeyPair(authorization, path)

@@ -2,9 +2,8 @@ package dev.rimeissner.motte.solidity
 
 import dev.rimeissner.motte.math.BigNumber
 
-
 data class UInt8(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 8) {
     companion object {
         val DECODER: Decoder<UInt8> =
@@ -13,7 +12,7 @@ data class UInt8(
 }
 
 data class UInt16(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 16) {
     companion object {
         val DECODER: Decoder<UInt16> =
@@ -22,7 +21,7 @@ data class UInt16(
 }
 
 data class UInt24(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 24) {
     companion object {
         val DECODER: Decoder<UInt24> =
@@ -31,7 +30,7 @@ data class UInt24(
 }
 
 data class UInt32(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 32) {
     companion object {
         val DECODER: Decoder<UInt32> =
@@ -40,7 +39,7 @@ data class UInt32(
 }
 
 data class UInt40(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 40) {
     companion object {
         val DECODER: Decoder<UInt40> =
@@ -49,7 +48,7 @@ data class UInt40(
 }
 
 data class UInt48(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 48) {
     companion object {
         val DECODER: Decoder<UInt48> =
@@ -58,7 +57,7 @@ data class UInt48(
 }
 
 data class UInt56(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 56) {
     companion object {
         val DECODER: Decoder<UInt56> =
@@ -67,7 +66,7 @@ data class UInt56(
 }
 
 data class UInt64(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 64) {
     companion object {
         val DECODER: Decoder<UInt64> =
@@ -76,7 +75,7 @@ data class UInt64(
 }
 
 data class UInt72(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 72) {
     companion object {
         val DECODER: Decoder<UInt72> =
@@ -85,7 +84,7 @@ data class UInt72(
 }
 
 data class UInt80(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 80) {
     companion object {
         val DECODER: Decoder<UInt80> =
@@ -94,7 +93,7 @@ data class UInt80(
 }
 
 data class UInt88(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 88) {
     companion object {
         val DECODER: Decoder<UInt88> =
@@ -103,7 +102,7 @@ data class UInt88(
 }
 
 data class UInt96(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 96) {
     companion object {
         val DECODER: Decoder<UInt96> =
@@ -112,7 +111,7 @@ data class UInt96(
 }
 
 data class UInt104(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 104) {
     companion object {
         val DECODER: Decoder<UInt104> =
@@ -121,7 +120,7 @@ data class UInt104(
 }
 
 data class UInt112(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 112) {
     companion object {
         val DECODER: Decoder<UInt112> =
@@ -130,7 +129,7 @@ data class UInt112(
 }
 
 data class UInt120(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 120) {
     companion object {
         val DECODER: Decoder<UInt120> =
@@ -139,7 +138,7 @@ data class UInt120(
 }
 
 data class UInt128(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 128) {
     companion object {
         val DECODER: Decoder<UInt128> =
@@ -148,7 +147,7 @@ data class UInt128(
 }
 
 data class UInt136(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 136) {
     companion object {
         val DECODER: Decoder<UInt136> =
@@ -157,7 +156,7 @@ data class UInt136(
 }
 
 data class UInt144(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 144) {
     companion object {
         val DECODER: Decoder<UInt144> =
@@ -166,7 +165,7 @@ data class UInt144(
 }
 
 data class UInt152(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 152) {
     companion object {
         val DECODER: Decoder<UInt152> =
@@ -175,7 +174,7 @@ data class UInt152(
 }
 
 data class UInt160(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 160) {
     companion object {
         val DECODER: Decoder<UInt160> =
@@ -184,7 +183,7 @@ data class UInt160(
 }
 
 data class UInt168(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 168) {
     companion object {
         val DECODER: Decoder<UInt168> =
@@ -193,7 +192,7 @@ data class UInt168(
 }
 
 data class UInt176(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 176) {
     companion object {
         val DECODER: Decoder<UInt176> =
@@ -202,7 +201,7 @@ data class UInt176(
 }
 
 data class UInt184(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 184) {
     companion object {
         val DECODER: Decoder<UInt184> =
@@ -211,7 +210,7 @@ data class UInt184(
 }
 
 data class UInt192(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 192) {
     companion object {
         val DECODER: Decoder<UInt192> =
@@ -220,7 +219,7 @@ data class UInt192(
 }
 
 data class UInt200(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 200) {
     companion object {
         val DECODER: Decoder<UInt200> =
@@ -229,7 +228,7 @@ data class UInt200(
 }
 
 data class UInt208(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 208) {
     companion object {
         val DECODER: Decoder<UInt208> =
@@ -238,7 +237,7 @@ data class UInt208(
 }
 
 data class UInt216(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 216) {
     companion object {
         val DECODER: Decoder<UInt216> =
@@ -247,7 +246,7 @@ data class UInt216(
 }
 
 data class UInt224(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 224) {
     companion object {
         val DECODER: Decoder<UInt224> =
@@ -256,7 +255,7 @@ data class UInt224(
 }
 
 data class UInt232(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 232) {
     companion object {
         val DECODER: Decoder<UInt232> =
@@ -265,7 +264,7 @@ data class UInt232(
 }
 
 data class UInt240(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 240) {
     companion object {
         val DECODER: Decoder<UInt240> =
@@ -274,7 +273,7 @@ data class UInt240(
 }
 
 data class UInt248(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 248) {
     companion object {
         val DECODER: Decoder<UInt248> =
@@ -283,7 +282,7 @@ data class UInt248(
 }
 
 data class UInt256(
-    val value: BigNumber
+    val value: BigNumber,
 ) : UIntBase(value, 256) {
     companion object {
         val DECODER: Decoder<UInt256> =

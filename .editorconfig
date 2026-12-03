@@ -10,3 +10,8 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 ktlint_code_style = ktlint_official
+
+# File names follow the existing layout. ktlint wants files to be named after their single
+# class or top level declaration, but renaming a file that holds top level declarations changes
+# the generated JVM class name (public API, e.g. Base58Kt), so the rule is disabled.
+ktlint_standard_filename = disabled

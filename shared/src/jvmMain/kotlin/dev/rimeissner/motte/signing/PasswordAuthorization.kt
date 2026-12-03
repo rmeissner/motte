@@ -9,9 +9,8 @@ import org.bouncycastle.crypto.generators.SCrypt
 class PasswordAuthorization(
     password: String,
     private val generalStorage: GeneralStorage,
-    private val passwordId: String = "default"
+    private val passwordId: String = "default",
 ) : Authorization {
-
     private val passwordBytes = preparePassword(password)
 
     private fun preparePassword(password: String): ByteArray =
@@ -22,24 +21,23 @@ class PasswordAuthorization(
                 SCRYPT_ITERATIONS,
                 SCRYPT_BLOCK_SIZE,
                 SCRYPT_PARALLELIZATION,
-                SCRYPT_KEY_LENGTH
+                SCRYPT_KEY_LENGTH,
             )
         }
 
-    private fun withPasswordId(key: String) =
-        "${key}::${passwordId}"
+    private fun withPasswordId(key: String) = "$key::$passwordId"
 
     override fun setup(key: ByteArray) {
         val checksum = checksum(passwordBytes)
         val checksumData = BouncyAESEngine({ passwordBytes }).encrypt(checksum)
         generalStorage.putString(
             withPasswordId(ID_ENCRYPTED_CHECKSUM),
-            checksumData.toString()
+            checksumData.toString(),
         )
         val appSignerKeyData = BouncyAESEngine({ passwordBytes }).encrypt(key)
         generalStorage.putString(
             withPasswordId(ID_ENCRYPTED_KEY),
-            appSignerKeyData.toString()
+            appSignerKeyData.toString(),
         )
     }
 
@@ -49,8 +47,9 @@ class PasswordAuthorization(
                 ?: throw IllegalStateException("No password set")
         val passwordChecksum =
             BouncyAESEngine({ passwordBytes }).decrypt(CryptoData.fromString(checksumData))
-        if (!checksum(passwordBytes).contentEquals(passwordChecksum))
+        if (!checksum(passwordBytes).contentEquals(passwordChecksum)) {
             throw IllegalArgumentException("Invalid password")
+        }
         return passwordBytes
     }
 
@@ -67,10 +66,12 @@ class PasswordAuthorization(
         val keyData =
             generalStorage.getString(withPasswordId(ID_ENCRYPTED_KEY))
                 ?: throw IllegalStateException("No password set")
-        val key = BouncyAESEngine({ getAndVerifyPasswordBytes() })
-            .decrypt(CryptoData.fromString(keyData))
-        if (!checksum(key).contentEquals(keyChecksum))
+        val key =
+            BouncyAESEngine({ getAndVerifyPasswordBytes() })
+                .decrypt(CryptoData.fromString(keyData))
+        if (!checksum(key).contentEquals(keyChecksum)) {
             throw IllegalStateException("Unexpected key")
+        }
         return key
     }
 
@@ -87,9 +88,8 @@ class PasswordAuthorization(
 
         fun isConfigured(
             generalStorage: GeneralStorage,
-            passwordId: String = "default"
-        ) =
-            generalStorage.hasKey("${ID_ENCRYPTED_KEY}::${passwordId}") &&
-                    generalStorage.hasKey("${ID_ENCRYPTED_CHECKSUM}::${passwordId}")
+            passwordId: String = "default",
+        ) = generalStorage.hasKey("${ID_ENCRYPTED_KEY}::$passwordId") &&
+            generalStorage.hasKey("${ID_ENCRYPTED_CHECKSUM}::$passwordId")
     }
 }

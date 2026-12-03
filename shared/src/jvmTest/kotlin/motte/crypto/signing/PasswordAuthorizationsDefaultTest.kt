@@ -5,7 +5,6 @@ import dev.rimeissner.motte.encoding.keccak
 import dev.rimeissner.motte.signing.GeneralStorage
 import dev.rimeissner.motte.signing.PasswordAuthorization
 import motte.crypto.mocks.MockStorage
-import org.bouncycastle.crypto.InvalidCipherTextException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -37,7 +36,7 @@ class PasswordAuthorizationsDefaultTest {
 
         assertArrayEquals(
             key,
-            authorization.keyBytes(checksum(key))
+            authorization.keyBytes(checksum(key)),
         )
     }
 
@@ -48,24 +47,26 @@ class PasswordAuthorizationsDefaultTest {
         val auth = PasswordAuthorization(password, generalStorage)
         assertArrayEquals(
             key,
-            auth.keyBytes(checksum(key))
+            auth.keyBytes(checksum(key)),
         )
     }
 
     @Test
     fun setupAuthAndLoadInvalidChecksum() {
         authorization.setup(key)
-        val error = assertThrows(IllegalStateException::class.java) {
-            authorization.keyBytes(byteArrayOf())
-        }
+        val error =
+            assertThrows(IllegalStateException::class.java) {
+                authorization.keyBytes(byteArrayOf())
+            }
         assertEquals("Unexpected key", error.message)
     }
 
     @Test
     fun loadNoSetup() {
-        val error = assertThrows(IllegalStateException::class.java) {
-            authorization.keyBytes(byteArrayOf())
-        }
+        val error =
+            assertThrows(IllegalStateException::class.java) {
+                authorization.keyBytes(byteArrayOf())
+            }
         assertEquals("No password set", error.message)
     }
 
@@ -73,9 +74,10 @@ class PasswordAuthorizationsDefaultTest {
     fun setupAuthAndLoadNoAppId() {
         authorization.setup(key)
         generalStorage.remove(ID_ENCRYPTED_KEY)
-        val error = assertThrows(IllegalStateException::class.java) {
-            authorization.keyBytes(byteArrayOf())
-        }
+        val error =
+            assertThrows(IllegalStateException::class.java) {
+                authorization.keyBytes(byteArrayOf())
+            }
         assertEquals("No password set", error.message)
     }
 

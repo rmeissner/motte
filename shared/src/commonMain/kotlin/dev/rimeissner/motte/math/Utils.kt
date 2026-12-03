@@ -3,20 +3,23 @@ package utils
 import dev.rimeissner.motte.math.BigNumber
 import okio.ByteString
 import kotlin.experimental.and
-
 import kotlin.math.min
 
-fun String.padStartMultiple(multiple: Int, padChar: Char = ' ') =
-    this.padStart(
-        if (this.length % multiple != 0) this.length + multiple - this.length % multiple else 0,
-        padChar
-    )
+fun String.padStartMultiple(
+    multiple: Int,
+    padChar: Char = ' ',
+) = this.padStart(
+    if (this.length % multiple != 0) this.length + multiple - this.length % multiple else 0,
+    padChar,
+)
 
-fun String.padEndMultiple(multiple: Int, padChar: Char = ' ') =
-    this.padEnd(
-        if (this.length % multiple != 0) this.length + multiple - this.length % multiple else 0,
-        padChar
-    )
+fun String.padEndMultiple(
+    multiple: Int,
+    padChar: Char = ' ',
+) = this.padEnd(
+    if (this.length % multiple != 0) this.length + multiple - this.length % multiple else 0,
+    padChar,
+)
 
 fun ByteString.bigNum() = BigNumber.from(1, toByteArray())
 
@@ -33,7 +36,7 @@ fun BigNumber.toBytes(numBytes: Int): ByteArray {
         // If there is less bytes than specified we offset to pad with 0 bytes
         destinationOffset = numBytes - length,
         startIndex = start,
-        endIndex = length + start
+        endIndex = length + start,
     )
     return bytes
 }

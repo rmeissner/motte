@@ -10,7 +10,7 @@ class Blockies(
     val backgroundColor: Int,
     val spotColor: Int,
     val useDarkText: Boolean,
-    val data: DoubleArray
+    val data: DoubleArray,
 ) {
     companion object {
         const val SIZE = 8
@@ -32,8 +32,10 @@ class Blockies(
             val seed = LongArray(4)
             address.indices.forEach {
                 var test = seed[it % 4] shl 5
-                if (test > Int.MAX_VALUE shl 1 || test < Int.MIN_VALUE shl 1) test =
-                    test.toInt().toLong()
+                if (test > Int.MAX_VALUE shl 1 || test < Int.MIN_VALUE shl 1) {
+                    test =
+                        test.toInt().toLong()
+                }
 
                 val test2 = test - seed[it % 4]
                 seed[it % 4] = test2 + address[it].code
@@ -62,18 +64,23 @@ class Blockies(
             return t1 / Int.MAX_VALUE
         }
 
-        private fun dataFromSeed(seed: LongArray) = DoubleArray(64).apply {
-            (0 until SIZE).forEach { row ->
-                (0 until SIZE / 2).forEach { column ->
-                    val value = floor(nextFromSeed(seed) * 2.3)
-                    this[row * SIZE + column] = value
-                    this[(row + 1) * SIZE - column - 1] = value
+        private fun dataFromSeed(seed: LongArray) =
+            DoubleArray(64).apply {
+                (0 until SIZE).forEach { row ->
+                    (0 until SIZE / 2).forEach { column ->
+                        val value = floor(nextFromSeed(seed) * 2.3)
+                        this[row * SIZE + column] = value
+                        this[(row + 1) * SIZE - column - 1] = value
+                    }
                 }
             }
-        }
     }
 
-    private data class HSL(val h: Double, val s: Double, val l: Double) {
+    private data class HSL(
+        val h: Double,
+        val s: Double,
+        val l: Double,
+    ) {
         fun toRgb(): Int {
             var h = h.toFloat()
             var s = s.toFloat()

@@ -1,8 +1,6 @@
 package motte.crypto.signing
 
 import dev.rimeissner.motte.encoding.keccak
-import dev.rimeissner.motte.encryption.BouncyAESEngine
-import dev.rimeissner.motte.encryption.CryptoData
 import dev.rimeissner.motte.signing.GeneralStorage
 import dev.rimeissner.motte.signing.SecureDeviceStorage
 import motte.crypto.mocks.MockStorage
@@ -20,10 +18,11 @@ class SecureStorageTest {
     @Before
     fun setup() {
         generalStorage = MockStorage()
-        secureStorage = SecureDeviceStorage(
-            deviceEncryption = PassThroughEncryptionEngine(),
-            generalStorage = generalStorage
-        )
+        secureStorage =
+            SecureDeviceStorage(
+                deviceEncryption = PassThroughEncryptionEngine(),
+                generalStorage = generalStorage,
+            )
     }
 
     @Test

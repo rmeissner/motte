@@ -6,7 +6,7 @@ actual class BigNumber {
     actual companion object {
         actual fun from(
             encoded: String,
-            base: Int
+            base: Int,
         ): BigNumber {
             TODO("Not yet implemented")
         }
@@ -17,7 +17,7 @@ actual class BigNumber {
 
         actual fun from(
             signum: Int,
-            magnitude: ByteArray
+            magnitude: ByteArray,
         ): BigNumber {
             TODO("Not yet implemented")
         }
@@ -34,7 +34,6 @@ actual class BigNumber {
             get() = TODO("Not yet implemented")
         actual val ZERO: BigNumber
             get() = TODO("Not yet implemented")
-
     }
 
     actual infix fun and(other: BigNumber): BigNumber {
@@ -87,7 +86,7 @@ actual class BigNumber {
 
     actual fun modPow(
         exponent: BigNumber,
-        m: BigNumber
+        m: BigNumber,
     ): BigNumber {
         TODO("Not yet implemented")
     }
@@ -131,7 +130,6 @@ actual class BigNumber {
     actual fun toExactInt(): Int {
         TODO("Not yet implemented")
     }
-
 }
 
 actual class BigDecimal {
@@ -180,5 +178,4 @@ actual class BigDecimal {
     actual operator fun compareTo(other: BigDecimal): Int {
         TODO("Not yet implemented")
     }
-
 }
