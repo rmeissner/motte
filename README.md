@@ -41,6 +41,29 @@ dependencies {
 }
 ```
 
+## Post-quantum signing (leanSphincs)
+
+`LeanSphincsKeyEngine` (JVM only) signs with the hash-based [leanSphincs](https://github.com/nconsigny/SPHINCS-) schemes. It plugs into `AppSignerManager` together with `LeanSphincsKeyDerivation`:
+
+```kotlin
+val variant = LeanSphincsVariant.LEAN_SPHINCS_S
+val tier = LeanSphincsTier.LIGHT
+val signer = AppSignerManager(
+    generalStorage, secureStorage,
+    keyEngine = LeanSphincsKeyEngine(variant, tier),
+    keyDerivation = LeanSphincsKeyDerivation(variant, tier),
+    mnemonicsFactory, random,
+)
+```
+
+> [!WARNING]
+> The upstream signers are an unaudited research prototype. Do not use them to protect real funds.
+
+- **Variants:** `LEAN_SPHINCS` (5684 byte signatures), `LEAN_SPHINCS_S` (4164) and `LEAN_SPHINCS_F` (4660). Signatures only verify for the variant that created them; `verify` returns `false` otherwise. The public key (32 bytes) is the same for all variants of one master secret and tier.
+- **Tiers and lifetime:** a key can only sign a bounded number of messages. `LIGHT`: about 210 K signatures (`LEAN_SPHINCS`) or 20 K (`-s`, `-f`). `STANDARD`: about 22 M (`LEAN_SPHINCS`) or 2^21 (`-s`, `-f`). Integrators must stay below this limit.
+- **Cost:** signing is stateless, so every signature regenerates the key tree from the master secret: about 0.1-0.3 s for `LIGHT` and about 8 s for `STANDARD`.
+- **One master secret per variant and tier:** never use a master secret with more than one variant or tier. `LeanSphincsKeyDerivation` binds variant, tier and path into the derived master secret, so one mnemonic can safely serve all of them.
+
 ## Encryption of Signing Keys
 
 To securely store the signing key/ mnemonic (which cannot be stored in the AndroidKeyStore) multistep encryption is utilized.
