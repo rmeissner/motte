@@ -1,8 +1,10 @@
 package motte.crypto.signing
 
 import dev.rimeissner.motte.encoding.checksum
+import dev.rimeissner.motte.keys.Bip32KeyDerivation
 import dev.rimeissner.motte.keys.BouncyHDNodeFactory
 import dev.rimeissner.motte.keys.BouncyKeyEngine
+import dev.rimeissner.motte.keys.EcdsaSignature
 import dev.rimeissner.motte.mnemonics.BouncyMnemonicsFactory
 import dev.rimeissner.motte.mnemonics.wordlists.ENGLISH_WORD_LIST
 import dev.rimeissner.motte.signing.AppSignerManager
@@ -26,7 +28,7 @@ import kotlin.test.assertTrue
 
 class AppSignerManagerTest {
     private lateinit var generalStorage: GeneralStorage
-    private lateinit var appSigner: AppSignerManager
+    private lateinit var appSigner: AppSignerManager<EcdsaSignature>
 
     @BeforeTest
     fun setup() {
@@ -36,7 +38,7 @@ class AppSignerManagerTest {
                 generalStorage = generalStorage,
                 secureStorage = MockSecureStorage(generalStorage),
                 keyEngine = BouncyKeyEngine(),
-                nodeFactory = BouncyHDNodeFactory(),
+                keyDerivation = Bip32KeyDerivation(BouncyHDNodeFactory()),
                 mnemonicsFactory = BouncyMnemonicsFactory(ENGLISH_WORD_LIST),
                 random = SecureRandom().asKotlinRandom(),
             )

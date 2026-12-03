@@ -23,7 +23,7 @@ import org.bouncycastle.math.ec.endo.ScalarSplitParameters
 import org.bouncycastle.util.encoders.Hex
 import java.math.BigInteger
 
-class BouncyKeyEngine : KeyEngine {
+class BouncyKeyEngine : KeyEngine<EcdsaSignature> {
     private fun canonicalise(s: BigInteger) = if (s > SECP256K1_HALF_CURVE_ORDER) SECP256K1.n.subtract(s) else s
 
     private fun buildSignature(
@@ -31,7 +31,7 @@ class BouncyKeyEngine : KeyEngine {
         s: BigInteger,
         messageHash: ByteArray,
         keyPair: KeyPair,
-    ): Signature {
+    ): EcdsaSignature {
         // Now we have to work backwards to figure out the recId needed to recover the signature.
         var recId = -1
         for (i in 0..3) {
@@ -49,13 +49,13 @@ class BouncyKeyEngine : KeyEngine {
             throw RuntimeException("Could not construct a recoverable key. This should never happen.")
         }
         val v = (recId + 27)
-        return Signature(r.toByteArray(), s.toByteArray(), v)
+        return EcdsaSignature(r.toByteArray(), s.toByteArray(), v)
     }
 
     override fun sign(
         keyPair: KeyPair,
         messageHash: ByteArray,
-    ): Signature {
+    ): EcdsaSignature {
         if (messageHash.size != 32) throw IllegalArgumentException("messageHash is not 32 bytes")
         val pk = keyPair.privateKey ?: throw IllegalStateException("No private key available")
         val signer = ECDSASigner(HMacDSAKCalculator(SHA256Digest()))
