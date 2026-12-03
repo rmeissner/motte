@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  lint-and-test:
+    name: Lint and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,6 +24,12 @@ jobs:
 
       - name: Lint and unit tests
         run: ./gradlew ktlintCheck jvmTest
+
+      - name: Rust lint and tests
+        working-directory: rust
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test --release
 
       - name: Upload test reports
         if: failure()
