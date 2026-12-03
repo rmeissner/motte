@@ -11,6 +11,7 @@ Gradle project with two modules (`settings.gradle.kts`), package root `dev.rimei
 
 - `shared/`: core building blocks, one package per topic under `dev.rimeissner.motte`: `signing`, `encryption`, `keys`, `mnemonics`, `encoding`, `math`, `solidity` (ABI encoding/decoding), `graphics`, `utils`.
 - `safe/`: Safe transaction service API (`safe.api`, `safe.api.txs`) and Safe actions (`safe.actions`). Builds on `shared`.
+- `rust/`: Cargo workspace with `motte-leansphincs`, a UniFFI wrapper over the leanSphincs signers. `shared` builds it with cargo, generates the Kotlin bindings (`dev.rimeissner.motte.leansphincs.ffi`, not committed) into `shared/build/generated/uniffi` and bundles the host native library into the `jvm` target. Needs rustup; the toolchain is pinned in `rust/rust-toolchain.toml`.
 
 Source sets in each module:
 
@@ -30,6 +31,7 @@ Run from the repository root with the Gradle wrapper (a cold start takes a while
 ./gradlew :shared:jvmTest --tests "<pattern>"     # single test class or method
 ./gradlew allTests                                # all targets (iOS needs macOS)
 ./gradlew publishToMavenLocal                     # publish to the local Maven repository
+(cd rust && cargo clippy --all-targets -- -D warnings && cargo test --release)  # Rust lint and tests
 ```
 
 Notes:

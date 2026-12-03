@@ -11,6 +11,10 @@ A motte is an artificial mound made of earth and stone upon which the castle's k
 
 Motte provides a collection of libraries (the mound) written for Kotlin MPP to build key management crypto apps (the castle's keep) with.
 
+## Build prerequisites
+
+Building `shared` also builds the Rust crate in `rust/` (leanSphincs bindings), so a Rust toolchain is required. Install [rustup](https://rustup.rs); the toolchain version pinned in `rust/rust-toolchain.toml` is installed automatically on the first build. The native library of the build host is bundled into the `jvm` target.
+
 ## Publish to local Maven
 
 To use the Motte in local projects, currently the only way is to publish the library to the local Maven repository. For this run the following command:
