@@ -1,6 +1,10 @@
 package dev.rimeissner.motte.graphics
 
-fun hueToRGB(p: Float, q: Float, h: Float): Float {
+fun hueToRGB(
+    p: Float,
+    q: Float,
+    h: Float,
+): Float {
     var hue = h
     if (hue < 0) hue += 1f
     if (hue > 1) hue -= 1f

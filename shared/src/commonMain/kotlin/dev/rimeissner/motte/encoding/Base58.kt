@@ -20,7 +20,6 @@ object Base58Utils {
             return ""
         }
 
-
         val result = StringBuilder()
 
         while (intData.compareTo(BigNumber.ZERO) == 1) {
@@ -55,9 +54,7 @@ object Base58Utils {
         return result.toByteString(0, resultSize)
     }
 
-    fun encodeChecked(data: ByteString): String {
-        return encode(addChecksum(data))
-    }
+    fun encodeChecked(data: ByteString): String = encode(addChecksum(data))
 
     private const val ZERO_BYTE = 0.toByte()
     private const val ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"

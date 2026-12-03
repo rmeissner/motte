@@ -1,7 +1,7 @@
 package dev.rimeissner.motte.solidity
 
 class Bytes1(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 1) {
     companion object {
         val DECODER: Decoder<Bytes1> =
@@ -10,7 +10,7 @@ class Bytes1(
 }
 
 class Bytes2(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 2) {
     companion object {
         val DECODER: Decoder<Bytes2> =
@@ -19,7 +19,7 @@ class Bytes2(
 }
 
 class Bytes3(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 3) {
     companion object {
         val DECODER: Decoder<Bytes3> =
@@ -28,7 +28,7 @@ class Bytes3(
 }
 
 class Bytes4(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 4) {
     companion object {
         val DECODER: Decoder<Bytes4> =
@@ -37,7 +37,7 @@ class Bytes4(
 }
 
 class Bytes5(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 5) {
     companion object {
         val DECODER: Decoder<Bytes5> =
@@ -46,7 +46,7 @@ class Bytes5(
 }
 
 class Bytes6(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 6) {
     companion object {
         val DECODER: Decoder<Bytes6> =
@@ -55,7 +55,7 @@ class Bytes6(
 }
 
 class Bytes7(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 7) {
     companion object {
         val DECODER: Decoder<Bytes7> =
@@ -64,7 +64,7 @@ class Bytes7(
 }
 
 class Bytes8(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 8) {
     companion object {
         val DECODER: Decoder<Bytes8> =
@@ -73,7 +73,7 @@ class Bytes8(
 }
 
 class Bytes9(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 9) {
     companion object {
         val DECODER: Decoder<Bytes9> =
@@ -82,7 +82,7 @@ class Bytes9(
 }
 
 class Bytes10(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 10) {
     companion object {
         val DECODER: Decoder<Bytes10> =
@@ -91,7 +91,7 @@ class Bytes10(
 }
 
 class Bytes11(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 11) {
     companion object {
         val DECODER: Decoder<Bytes11> =
@@ -100,7 +100,7 @@ class Bytes11(
 }
 
 class Bytes12(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 12) {
     companion object {
         val DECODER: Decoder<Bytes12> =
@@ -109,7 +109,7 @@ class Bytes12(
 }
 
 class Bytes13(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 13) {
     companion object {
         val DECODER: Decoder<Bytes13> =
@@ -118,7 +118,7 @@ class Bytes13(
 }
 
 class Bytes14(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 14) {
     companion object {
         val DECODER: Decoder<Bytes14> =
@@ -127,7 +127,7 @@ class Bytes14(
 }
 
 class Bytes15(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 15) {
     companion object {
         val DECODER: Decoder<Bytes15> =
@@ -136,7 +136,7 @@ class Bytes15(
 }
 
 class Bytes16(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 16) {
     companion object {
         val DECODER: Decoder<Bytes16> =
@@ -145,7 +145,7 @@ class Bytes16(
 }
 
 class Bytes17(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 17) {
     companion object {
         val DECODER: Decoder<Bytes17> =
@@ -154,7 +154,7 @@ class Bytes17(
 }
 
 class Bytes18(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 18) {
     companion object {
         val DECODER: Decoder<Bytes18> =
@@ -163,7 +163,7 @@ class Bytes18(
 }
 
 class Bytes19(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 19) {
     companion object {
         val DECODER: Decoder<Bytes19> =
@@ -172,7 +172,7 @@ class Bytes19(
 }
 
 class Bytes20(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 20) {
     companion object {
         val DECODER: Decoder<Bytes20> =
@@ -181,7 +181,7 @@ class Bytes20(
 }
 
 class Bytes21(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 21) {
     companion object {
         val DECODER: Decoder<Bytes21> =
@@ -190,7 +190,7 @@ class Bytes21(
 }
 
 class Bytes22(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 22) {
     companion object {
         val DECODER: Decoder<Bytes22> =
@@ -199,7 +199,7 @@ class Bytes22(
 }
 
 class Bytes23(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 23) {
     companion object {
         val DECODER: Decoder<Bytes23> =
@@ -208,7 +208,7 @@ class Bytes23(
 }
 
 class Bytes24(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 24) {
     companion object {
         val DECODER: Decoder<Bytes24> =
@@ -217,7 +217,7 @@ class Bytes24(
 }
 
 class Bytes25(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 25) {
     companion object {
         val DECODER: Decoder<Bytes25> =
@@ -226,7 +226,7 @@ class Bytes25(
 }
 
 class Bytes26(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 26) {
     companion object {
         val DECODER: Decoder<Bytes26> =
@@ -235,7 +235,7 @@ class Bytes26(
 }
 
 class Bytes27(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 27) {
     companion object {
         val DECODER: Decoder<Bytes27> =
@@ -244,7 +244,7 @@ class Bytes27(
 }
 
 class Bytes28(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 28) {
     companion object {
         val DECODER: Decoder<Bytes28> =
@@ -253,7 +253,7 @@ class Bytes28(
 }
 
 class Bytes29(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 29) {
     companion object {
         val DECODER: Decoder<Bytes29> =
@@ -262,7 +262,7 @@ class Bytes29(
 }
 
 class Bytes30(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 30) {
     companion object {
         val DECODER: Decoder<Bytes30> =
@@ -271,7 +271,7 @@ class Bytes30(
 }
 
 class Bytes31(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 31) {
     companion object {
         val DECODER: Decoder<Bytes31> =
@@ -280,7 +280,7 @@ class Bytes31(
 }
 
 class Bytes32(
-    val bytes: ByteArray
+    val bytes: ByteArray,
 ) : StaticBytes(bytes, 32) {
     companion object {
         val DECODER: Decoder<Bytes32> =

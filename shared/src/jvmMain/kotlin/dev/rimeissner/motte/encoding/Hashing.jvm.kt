@@ -4,10 +4,12 @@ import org.bouncycastle.crypto.digests.KeccakDigest
 
 private const val DEFAULT_SIZE = 256
 
-actual fun ByteArray.keccak(): ByteArray =
-    doDigest(this, KeccakDigest(DEFAULT_SIZE))
+actual fun ByteArray.keccak(): ByteArray = doDigest(this, KeccakDigest(DEFAULT_SIZE))
 
-private fun doDigest(message: ByteArray, digest: KeccakDigest): ByteArray {
+private fun doDigest(
+    message: ByteArray,
+    digest: KeccakDigest,
+): ByteArray {
     val hash = ByteArray(digest.digestSize)
 
     if (message.isNotEmpty()) {

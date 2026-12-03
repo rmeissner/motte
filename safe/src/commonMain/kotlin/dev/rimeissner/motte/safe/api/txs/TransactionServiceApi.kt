@@ -9,88 +9,83 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.appendPathSegments
 
-
 interface TransactionServiceApi {
     suspend fun transfers(
         base: String,
         address: String,
         token: String? = null,
-        beforeDate: String? = null
+        beforeDate: String? = null,
     ): PageTS<TransferTS>
 
-    suspend fun moreTransfers(
-        url: String
-    ): PageTS<TransferTS>
+    suspend fun moreTransfers(url: String): PageTS<TransferTS>
 
     suspend fun multisigTxs(
         base: String,
         address: String,
         nonce: Long? = null,
-        beforeDate: String? = null
+        beforeDate: String? = null,
     ): PageTS<MultisigTxTS>
 
-    suspend fun moreMultisigTxs(
-        url: String
-    ): PageTS<MultisigTxTS>
+    suspend fun moreMultisigTxs(url: String): PageTS<MultisigTxTS>
 }
 
 class SafeTransactionServiceApi(
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
 ) : TransactionServiceApi {
-
     override suspend fun transfers(
         base: String,
         address: String,
         token: String?,
-        beforeDate: String?
+        beforeDate: String?,
     ): PageTS<TransferTS> =
-        httpClient.get(base) {
-            url {
-                appendPathSegments(
-                    "v1",
-                    "safes",
-                    address,
-                    "transfers"
-                )
-                token?.let {
-                    if (it == Address(BigNumber.ZERO).toHexString())
-                        parameter("ether", "true")
-                    else
-                        parameter("token_address", it)
+        httpClient
+            .get(base) {
+                url {
+                    appendPathSegments(
+                        "v1",
+                        "safes",
+                        address,
+                        "transfers",
+                    )
+                    token?.let {
+                        if (it == Address(BigNumber.ZERO).toHexString()) {
+                            parameter("ether", "true")
+                        } else {
+                            parameter("token_address", it)
+                        }
+                    }
+                    beforeDate?.let {
+                        parameter("execution_date__lte", it)
+                    }
                 }
-                beforeDate?.let {
-                    parameter("execution_date__lte", it)
-                }
-            }
-        }.body()
+            }.body()
 
-    override suspend fun moreTransfers(url: String): PageTS<TransferTS> =
-        httpClient.get(url).body()
+    override suspend fun moreTransfers(url: String): PageTS<TransferTS> = httpClient.get(url).body()
 
     override suspend fun multisigTxs(
         base: String,
         address: String,
         nonce: Long?,
-        beforeDate: String?
+        beforeDate: String?,
     ): PageTS<MultisigTxTS> =
-        httpClient.get(base) {
-            url {
-                appendPathSegments(
-                    "v1",
-                    "safes",
-                    address,
-                    "multisig-transactions"
-                )
-                nonce?.let {
-                    parameter("nonce__gte", it)
+        httpClient
+            .get(base) {
+                url {
+                    appendPathSegments(
+                        "v1",
+                        "safes",
+                        address,
+                        "multisig-transactions",
+                    )
+                    nonce?.let {
+                        parameter("nonce__gte", it)
+                    }
+                    beforeDate?.let {
+                        parameter("submission_date__lte", it)
+                    }
                 }
-                beforeDate?.let {
-                    parameter("submission_date__lte", it)
-                }
-            }
-            println(url.build())
-        }.body()
+                println(url.build())
+            }.body()
 
-    override suspend fun moreMultisigTxs(url: String): PageTS<MultisigTxTS> =
-        httpClient.get(url).body()
+    override suspend fun moreMultisigTxs(url: String): PageTS<MultisigTxTS> = httpClient.get(url).body()
 }

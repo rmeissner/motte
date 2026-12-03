@@ -2,7 +2,10 @@ package dev.rimeissner.motte.solidity
 
 import kotlin.String as kString
 
-fun findTupleEnd(tupleData: kString, index: Int): Int {
+fun findTupleEnd(
+    tupleData: kString,
+    index: Int,
+): Int {
     var depth = 0
     var currentIndex = index
     while (currentIndex < tupleData.length) {
@@ -39,7 +42,6 @@ private fun kString.parseTupleDecoder(): Tuple.Decoder {
     }
     return Tuple.Decoder(itemDecoders)
 }
-
 
 // "(bytes[][4][], int256[1], bool[], string)[5][]"
 fun kString.typeDecoder(): TypeDecoder<Type> {

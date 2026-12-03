@@ -8,8 +8,9 @@ fun String.removeHexPrefix() = removePrefix("0x").removePrefix("0X")
 
 fun String.toAddress(checkCorrectness: Boolean = true) =
     Address(BigNumber.from(removeHexPrefix(), 16)).also {
-        if (checkCorrectness && it.toStringWithChecksum() != this)
+        if (checkCorrectness && it.toStringWithChecksum() != this) {
             throw IllegalStateException("Invalid Checksum")
+        }
     }
 
 fun String.toAddressOrNull() =
@@ -30,7 +31,7 @@ fun Address.toStringWithChecksum() =
                     char in '0'..'9' -> char
                     checksum.hexCharValue(index) >= 8 -> char.uppercaseChar()
                     else -> char.lowercaseChar()
-                }
+                },
             )
         }.toString()
     }
