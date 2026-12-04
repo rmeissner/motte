@@ -68,6 +68,13 @@ val signer = AppSignerManager(
 - **Cost:** signing is stateless, so every signature regenerates the key tree from the master secret: about 0.1-0.3 s for `LIGHT` and about 8 s for `STANDARD`.
 - **One master secret per variant and tier:** never use a master secret with more than one variant or tier. `LeanSphincsKeyDerivation` binds variant, tier and path into the derived master secret, so one mnemonic can safely serve all of them.
 
+### Android device test
+
+`shared/src/androidDeviceTest` holds a smoke test that loads the native library on Android, derives a key, signs and verifies with every variant. It needs the Rust toolchain with the Android targets and the NDK (see [Build prerequisites](#build-prerequisites)).
+
+- **On a phone:** enable developer options and USB debugging, connect it over USB and accept the debugging prompt, check that `adb devices` lists it, then run `./gradlew :shared:connectedAndroidDeviceTest`. Use an `arm64-v8a` or `armeabi-v7a` phone, or an `x86_64` emulator; the test report is in `shared/build/reports/androidTests/`.
+- **On an emulator in CI:** run the manual workflow "Android emulator test" from the Actions tab (`workflow_dispatch`). It is not part of the regular checks; the regular CI only compiles the device test (`./gradlew :shared:assembleAndroidDeviceTest`).
+
 ## Encryption of Signing Keys
 
 To securely store the signing key/ mnemonic (which cannot be stored in the AndroidKeyStore) multistep encryption is utilized.
