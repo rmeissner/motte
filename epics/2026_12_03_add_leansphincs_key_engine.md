@@ -20,7 +20,7 @@ Steps (one PR each):
 4. Implement `LeanSphincsKeyEngine`, `LeanSphincsKeyPairFactory` and `LeanSphincsKeyDerivation` on top of the bindings, with tests and README docs. *(after 1 and 3)*
 5. Add an Android target to `shared`: a `jvmCommon` source set shared by `jvm` and `android` that takes over the current `jvmMain` code and the generated bindings. *(after 4)*
 6. Cross-compile the Rust library for Android with the NDK and package it into the Android library (AAR), built in CI. *(after 5)*
-7. Run the leanSphincs engine on an Android emulator in CI (instrumented smoke test, also runnable on a phone over USB). *(after 6)*
+7. Add an instrumented smoke test for the leanSphincs engine on Android, run on a phone over USB or, optionally, on an emulator in a manually started CI workflow that does not block PRs. *(after 6)*
 8. Remove this epic file.
 
 ---
@@ -96,7 +96,7 @@ Steps (one PR each):
 - `cargoBuildLeanSphincsAndroid` (one task per ABI, or one task looping over them): `cargo build --release --target <triple>` with `CARGO_TARGET_<TRIPLE>_LINKER=<ndk>/toolchains/llvm/prebuilt/<host>/bin/<triple><minSdk>-clang` (`armv7a-linux-androideabi` for the clang name of armv7). NDK pinned in `libs.versions.toml` (`ndk = "28.x"`, 16 KB page alignment is the default from r28), located via `ANDROID_NDK_HOME` or `<sdk>/ndk/<version>`. Output copied to `build/generated/uniffi/jniLibs/<abi>/libmotte_leansphincs.so` and wired into the Android target's `jniLibs`. Only Android packaging tasks depend on it: `jvmTest` does not need the NDK.
 - `consumer-rules.pro` in `shared` keeps `com.sun.jna.**` and the generated `dev.rimeissner.motte.leansphincs.ffi.**` (JNA uses reflection), so apps using R8 keep working.
 - CI: install the pinned NDK with the runner's preinstalled `sdkmanager` and build the Android library (e.g. `./gradlew :shared:assemble`); no new action for this.
-- Emulator test: an instrumented (device) test in `shared/src/androidDeviceTest` that signs and verifies with `LeanSphincsKeyEngine` for each variant (Light tier) and runs the bindings smoke checks. CI runs it on an `x86_64` emulator with `reactivecircus/android-emulator-runner` (new action, pinned by SHA, `actions.lock` regenerated). On a phone: `./gradlew :shared:connectedAndroidDeviceTest` with USB debugging (task name as the plugin defines it).
+- Emulator test: an instrumented (device) test in `shared/src/androidDeviceTest` that signs and verifies with `LeanSphincsKeyEngine` for each variant (Light tier) and runs the bindings smoke checks. It is optional, because emulator jobs have been unstable on GitHub runners: a separate workflow `.github/workflows/android-emulator.yml` (`workflow_dispatch` only, so never a required check) runs it on an `x86_64` emulator with `reactivecircus/android-emulator-runner` (new action, pinned by SHA, `actions.lock` regenerated). The regular CI job only compiles the device test (so it cannot rot), it does not run it. On a phone: `./gradlew :shared:connectedAndroidDeviceTest` with USB debugging (task name as the plugin defines it).
 
 ### Kotlin API
 
@@ -181,11 +181,12 @@ class LeanSphincsKeyDerivation(variant, tier, keyPairFactory = LeanSphincsKeyPai
 - `rust/rust-toolchain.toml` (Android targets), `gradle/libs.versions.toml` (NDK version), `shared/build.gradle.kts` (cross-compile and copy tasks, `jniLibs`), `shared/consumer-rules.pro`, `.github/workflows/ci.yml` (install NDK, build the Android library).
 - Check: the AAR contains `jni/<abi>/libmotte_leansphincs.so` for the three ABIs (`unzip -l`). (~150 lines)
 
-### Phase 7 — Android emulator smoke test
+### Phase 7 — Android device smoke test (optional emulator workflow)
 
 - **Depends on:** Phase 6.
 - New `shared/src/androidDeviceTest/.../LeanSphincsAndroidTest.kt` (test runner dependencies in `libs.versions.toml`: `androidx.test` runner, core and ext-junit are already there).
-- `.github/workflows/ci.yml`: separate job "Android emulator test" with `reactivecircus/android-emulator-runner` (pinned by SHA, KVM enabled, `x86_64` image at a recent API level), `.github/workflows/actions.lock` regenerated, new action listed in the PR description.
+- `.github/workflows/ci.yml`: compile the device test as part of the Android build (no emulator).
+- New `.github/workflows/android-emulator.yml`, triggered by `workflow_dispatch` only: `reactivecircus/android-emulator-runner` (pinned by SHA, KVM enabled, `x86_64` image at a recent API level); `.github/workflows/actions.lock` regenerated; new action listed in the PR description. Not a required status check; a flaky emulator never blocks a PR.
 - `README.md`: how to run the test on a phone. (~120 lines)
 
 ### Phase 8 — Remove the epic file
@@ -200,7 +201,7 @@ class LeanSphincsKeyDerivation(variant, tier, keyPairFactory = LeanSphincsKeyPai
 - **Platforms:** `jvm` and `android` get leanSphincs. iOS (UniFFI Swift bindings or cinterop with the C header) is a follow-up; iOS keeps building without leanSphincs.
 - **Published JVM artifacts:** the `jvm` jar bundles the native library of the build host only. A jar for several desktop OS/architectures needs a CI matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-14`, `windows-latest`) or `cargo-zigbuild` plus a job that collects the libraries; not part of this epic. The Android AAR contains all three Android ABIs.
 - **Android API level:** `minSdk = 24` is assumed (JNA and the NDK support it; it is also the API level the Rust libraries are linked against).
-- **Android SDK/NDK in CI:** GitHub's Ubuntu runners ship the Android SDK and `sdkmanager`; the pinned NDK is installed with it. The emulator job needs KVM, available on the Linux runners.
+- **Android SDK/NDK in CI:** GitHub's Ubuntu runners ship the Android SDK and `sdkmanager`; the pinned NDK is installed with it. The optional emulator workflow needs KVM, available on the Linux runners.
 - **Full tier and cached keys:** the upstream crates support the Full tier (`b = 26`) and a persisted node cache (key file) that makes Standard/Full signing fast. Both need a place to persist key material next to the mnemonic and are left for a follow-up.
 - **Key derivation:** the HMAC derivation above is motte-specific and not compatible with the SPHINCS- WASM signer (`HMAC-SHA512("sphincs-c6-v1", seed)`, used for the C13 scheme). Assumed acceptable since no leanSphincs keys exist in motte yet.
 - **Security:** the upstream code is an unaudited research prototype (as is motte). leanSphincs is stateless, but each key has a bounded signature lifetime that depends on the variant and tier; integrators have to stay below it.
