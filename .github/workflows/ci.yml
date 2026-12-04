@@ -25,6 +25,15 @@ jobs:
       - name: Lint and unit tests
         run: ./gradlew ktlintCheck jvmTest
 
+      # The NDK version is single-sourced in gradle/libs.versions.toml.
+      - name: Install Android NDK
+        run: |
+          ndk=$(sed -nE 's/^ndk = "(.*)"/\1/p' gradle/libs.versions.toml)
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk"
+
+      - name: Build Android library (AAR)
+        run: ./gradlew :shared:assemble
+
       - name: Rust lint and tests
         working-directory: rust
         run: |
