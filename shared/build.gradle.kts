@@ -1,5 +1,9 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.mavenPublish)
 }
 
@@ -87,6 +91,22 @@ publishing {
 
 kotlin {
     jvm()
+    android {
+        namespace = "dev.rimeissner.motte.shared"
+        compileSdk = 36
+        minSdk = 24
+    }
+
+    // Keeps the default hierarchy (iOS source sets) and adds `jvmCommonMain` / `jvmCommonTest` shared by jvm and android.
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("jvmCommon") {
+                withJvm()
+                withCompilations { it.target.platformType == KotlinPlatformType.androidJvm }
+            }
+        }
+    }
     listOf(
         iosX64(),
         iosArm64(),
@@ -107,13 +127,22 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        jvmMain.dependencies {
-            implementation(libs.bouncycastle)
-            implementation(libs.jna)
+        named("jvmCommonMain") {
+            dependencies {
+                implementation(libs.bouncycastle)
+                // The generated bindings need JNA to compile; the runtime artifact differs per target (jar on the jvm, aar on android).
+                compileOnly(libs.jna)
+            }
+            kotlin.srcDir(generateLeanSphincsBindings.map { uniffiDir.get().dir("kotlin") })
         }
         jvmMain {
-            kotlin.srcDir(generateLeanSphincsBindings.map { uniffiDir.get().dir("kotlin") })
+            dependencies {
+                implementation(libs.jna)
+            }
             resources.srcDir(copyLeanSphincsNativeLib.map { uniffiDir.get().dir("resources") })
+        }
+        androidMain.dependencies {
+            implementation("${libs.jna.get()}@aar")
         }
         jvmTest.dependencies {
             implementation(libs.junit)
