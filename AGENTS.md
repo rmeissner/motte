@@ -17,7 +17,7 @@ Source sets in each module:
 
 - `commonMain`: platform independent code and `expect` declarations.
 - `jvmCommonMain` (`shared` only, shared by `jvm` and `android`) / `jvmMain` / `androidMain` / `iosMain`: `actual` implementations (e.g. BouncyCastle based on JVM) and the generated UniFFI bindings. `jvmMain` adds the host native library and the JNA jar, `androidMain` the JNA aar. `safe` has `commonMain` only.
-- Tests: `shared/src/jvmTest` (JVM only, mocks in `motte/crypto/mocks`), `safe/src/commonTest` (runs on the JVM in CI).
+- Tests: `shared/src/jvmTest` (JVM only, mocks in `motte/crypto/mocks`), `shared/src/androidDeviceTest` (instrumented, needs a device or emulator; CI only compiles it), `safe/src/commonTest` (runs on the JVM in CI).
 
 ## Commands
 
@@ -30,6 +30,7 @@ Run from the repository root with the Gradle wrapper (a cold start takes a while
 ./gradlew jvmTest                                 # JVM unit tests of all modules
 ./gradlew :shared:jvmTest --tests "<pattern>"     # single test class or method
 ./gradlew :shared:assemble                       # builds the Android AAR (shared/build/outputs/aar) and the other artifacts
+./gradlew :shared:connectedAndroidDeviceTest     # runs the Android device test on a connected phone or emulator
 ./gradlew allTests                                # all targets (iOS needs macOS)
 ./gradlew publishToMavenLocal                     # publish to the local Maven repository
 (cd rust && cargo clippy --all-targets -- -D warnings && cargo test --release)  # Rust lint and tests

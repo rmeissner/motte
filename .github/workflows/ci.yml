@@ -34,6 +34,10 @@ jobs:
       - name: Build Android library (AAR)
         run: ./gradlew :shared:assemble
 
+      # Only compiles and packages the device test; running it needs an emulator (see android-emulator.yml).
+      - name: Build Android device test (APK)
+        run: ./gradlew :shared:assembleAndroidDeviceTest
+
       - name: Rust lint and tests
         working-directory: rust
         run: |

@@ -193,6 +193,10 @@ kotlin {
         minSdk = androidMinSdk
         optimization.consumerKeepRules.publish = true
         optimization.consumerKeepRules.file("consumer-rules.pro")
+        // Instrumented smoke test of the native library (needs a device or emulator, see README.md).
+        withDeviceTestBuilder { sourceSetTreeName = "test" }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
 
     // Keeps the default hierarchy (iOS source sets) and adds `jvmCommonMain` / `jvmCommonTest` shared by jvm and android.
@@ -241,6 +245,11 @@ kotlin {
         }
         androidMain.dependencies {
             implementation("${libs.jna.get()}@aar")
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.runner)
+            implementation(libs.ext.junit)
+            implementation(libs.junit)
         }
         jvmTest.dependencies {
             implementation(libs.junit)
