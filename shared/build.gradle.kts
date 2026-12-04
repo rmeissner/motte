@@ -29,6 +29,52 @@ val rustDir = rootProject.layout.projectDirectory.dir("rust")
 val nativeLib = rustDir.file("target/release/$nativeLibFileName")
 val uniffiDir = layout.buildDirectory.dir("generated/uniffi")
 
+// Android: the NDK is taken from ANDROID_NDK_HOME or <sdk>/ndk/<pinned version>, the sdk from ANDROID_HOME or local.properties.
+val ndkVersion = libs.versions.ndk.get()
+val androidMinSdk = 24
+val sdkDirFromProperties =
+    providers
+        .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText
+        .map { text ->
+            text
+                .lineSequence()
+                .firstOrNull { it.startsWith("sdk.dir=") }
+                ?.substringAfter("=")
+                ?.trim()
+                .orEmpty()
+        }
+val ndkDir: Provider<String> =
+    providers
+        .environmentVariable("ANDROID_NDK_HOME")
+        .orElse(
+            providers
+                .environmentVariable("ANDROID_HOME")
+                .orElse(providers.environmentVariable("ANDROID_SDK_ROOT"))
+                .orElse(sdkDirFromProperties)
+                .map { "$it/ndk/$ndkVersion" },
+        )
+val ndkHostTag =
+    when {
+        hostOs.contains("mac") || hostOs.contains("darwin") -> "darwin-x86_64"
+        hostOs.contains("win") -> "windows-x86_64"
+        else -> "linux-x86_64"
+    }
+val ndkClangSuffix = if (hostOs.contains("win")) ".cmd" else ""
+
+// ABI, Rust target triple, NDK clang prefix
+val androidAbis =
+    listOf(
+        Triple("arm64-v8a", "aarch64-linux-android", "aarch64-linux-android"),
+        Triple("armeabi-v7a", "armv7-linux-androideabi", "armv7a-linux-androideabi"),
+        Triple("x86_64", "x86_64-linux-android", "x86_64-linux-android"),
+    )
+val androidRustSources =
+    rustDir.asFileTree.matching {
+        exclude("target/**")
+    }
+val androidLibsDir = uniffiDir.map { it.dir("jniLibs") }
+
 val cargoBuildLeanSphincs by tasks.registering(Exec::class) {
     description = "Builds the leanSphincs native library with cargo."
     inputs
@@ -78,6 +124,56 @@ val copyLeanSphincsNativeLib by tasks.registering(Copy::class) {
     into(uniffiDir.map { it.dir("resources/$jnaResourcePrefix") })
 }
 
+// Cross-compiles the native library for each Android ABI with the NDK's clang as linker (no cargo-ndk). Only the Android
+// packaging depends on these tasks, so the JVM build and the tests do not need the NDK.
+abstract class CollectJniLibs
+    @Inject
+    constructor(
+        private val fs: FileSystemOperations,
+    ) : DefaultTask() {
+        @get:InputFiles
+        @get:PathSensitive(PathSensitivity.RELATIVE)
+        abstract val libs: ConfigurableFileCollection
+
+        // The ABI of each file in `libs` (same order).
+        @get:Input
+        abstract val abis: ListProperty<String>
+
+        @get:OutputDirectory
+        abstract val outputDirectory: DirectoryProperty
+
+        @TaskAction
+        fun collect() {
+            fs.sync {
+                into(outputDirectory)
+                libs.files.zip(abis.get()).forEach { (lib, abi) -> from(lib) { into(abi) } }
+            }
+        }
+    }
+
+val copyLeanSphincsAndroidLibs by tasks.registering(CollectJniLibs::class) {
+    description = "Collects the Android leanSphincs native libraries as jniLibs/<abi>/."
+    outputDirectory.set(androidLibsDir)
+}
+androidAbis.forEach { (abi, triple, clangPrefix) ->
+    val cargoBuild =
+        tasks.register<Exec>("cargoBuildLeanSphincsAndroid-$abi") {
+            description = "Builds the leanSphincs native library for Android $abi with cargo and the NDK."
+            inputs.files(androidRustSources).withPropertyName("rustSources").withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.property("ndkVersion", ndkVersion)
+            outputs.file(rustDir.file("target/$triple/release/libmotte_leansphincs.so"))
+            workingDir = rustDir.asFile
+            val linker = ndkDir.map { "$it/toolchains/llvm/prebuilt/$ndkHostTag/bin/$clangPrefix$androidMinSdk-clang$ndkClangSuffix" }
+            // Resolved to a plain string at configuration time; a missing NDK fails when cargo cannot run the linker.
+            environment("CARGO_TARGET_${triple.uppercase().replace('-', '_')}_LINKER", linker.get())
+            commandLine("cargo", "build", "--release", "--manifest-path", "Cargo.toml", "-p", "motte-leansphincs", "--target", triple)
+        }
+    copyLeanSphincsAndroidLibs.configure {
+        libs.from(cargoBuild.map { rustDir.file("target/$triple/release/libmotte_leansphincs.so") })
+        abis.add(abi)
+    }
+}
+
 group = "dev.rimeissner.motte"
 version = "0.2.0"
 
@@ -94,7 +190,9 @@ kotlin {
     android {
         namespace = "dev.rimeissner.motte.shared"
         compileSdk = 36
-        minSdk = 24
+        minSdk = androidMinSdk
+        optimization.consumerKeepRules.publish = true
+        optimization.consumerKeepRules.file("consumer-rules.pro")
     }
 
     // Keeps the default hierarchy (iOS source sets) and adds `jvmCommonMain` / `jvmCommonTest` shared by jvm and android.
@@ -147,5 +245,12 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.junit)
         }
+    }
+}
+
+// The Android library plugin has no `jniLibs.srcDir`; the generated native libraries are added through the variant API.
+androidComponents {
+    onVariants { variant ->
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(copyLeanSphincsAndroidLibs, CollectJniLibs::outputDirectory)
     }
 }
