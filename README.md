@@ -45,32 +45,30 @@ dependencies {
 }
 ```
 
-## Post-quantum signing (leanSphincs)
+## Post-quantum signing (leanSPHINCS)
 
-`LeanSphincsKeyEngine` (JVM only) signs with the hash-based [leanSphincs](https://github.com/nconsigny/SPHINCS-) schemes. It plugs into `AppSignerManager` together with `LeanSphincsKeyDerivation`:
+`LeanSphincsKeyEngine` signs with the hash-based [leanSPHINCS](https://github.com/ethereum/lean-sphincs) scheme, ported to plain Kotlin (`commonMain`, so it also runs on iOS). It plugs into `AppSignerManager` together with `LeanSphincsKeyDerivation`:
 
 ```kotlin
-val variant = LeanSphincsVariant.LEAN_SPHINCS_S
-val tier = LeanSphincsTier.LIGHT
 val signer = AppSignerManager(
     generalStorage, secureStorage,
-    keyEngine = LeanSphincsKeyEngine(variant, tier),
-    keyDerivation = LeanSphincsKeyDerivation(variant, tier),
+    keyEngine = LeanSphincsKeyEngine(),
+    keyDerivation = LeanSphincsKeyDerivation(),
     mnemonicsFactory, random,
 )
 ```
 
 > [!WARNING]
-> The upstream signers are an unaudited research prototype. Do not use them to protect real funds.
+> Neither leanSPHINCS nor this port is audited. Do not use it to protect real funds.
 
-- **Variants:** `LEAN_SPHINCS` (5684 byte signatures), `LEAN_SPHINCS_S` (4164) and `LEAN_SPHINCS_F` (4660). Signatures only verify for the variant that created them; `verify` returns `false` otherwise. The public key (32 bytes) is the same for all variants of one master secret and tier.
-- **Tiers and lifetime:** a key can only sign a bounded number of messages. `LIGHT`: about 210 K signatures (`LEAN_SPHINCS`) or 20 K (`-s`, `-f`). `STANDARD`: about 22 M (`LEAN_SPHINCS`) or 2^21 (`-s`, `-f`). Integrators must stay below this limit.
-- **Cost:** signing is stateless, so every signature regenerates the key tree from the master secret: about 0.1-0.3 s for `LIGHT` and about 8 s for `STANDARD`.
-- **One master secret per variant and tier:** never use a master secret with more than one variant or tier. `LeanSphincsKeyDerivation` binds variant, tier and path into the derived master secret, so one mnemonic can safely serve all of them.
+- **Profile and lifetime:** the STANDARD profile only. A key can sign at most 340,000 messages; integrators must stay below this limit. Keys are 36 bytes (public) and 32 bytes (the seed), signatures have 5,646 bytes.
+- **Cost:** signing is stateless, so every signature regenerates the top of the key tree from the seed: about 0.4 s for key generation and about 0.5 s for a signature on the JVM.
+- **Messages:** exactly 36 bytes. Their layout is up to the caller; motte does not pad or hash.
+- **Key derivation:** `LeanSphincsKeyDerivation` derives the seed as `HMAC-SHA512("motte-leansphincs-v2", seed || path)[0, 32)`.
 
 ### Android device test
 
-`shared/src/androidDeviceTest` holds a smoke test that loads the native library on Android, derives a key, signs and verifies with every variant. It needs the Rust toolchain with the Android targets and the NDK (see [Build prerequisites](#build-prerequisites)).
+`shared/src/androidDeviceTest` holds a smoke test that derives a key, signs and verifies with leanSPHINCS on Android and logs the signing time. It still needs the Rust toolchain with the Android targets and the NDK (see [Build prerequisites](#build-prerequisites)).
 
 - **On a phone:** enable developer options and USB debugging, connect it over USB and accept the debugging prompt, check that `adb devices` lists it, then run `./gradlew :shared:connectedAndroidDeviceTest`. Use an `arm64-v8a` or `armeabi-v7a` phone, or an `x86_64` emulator; the test report is in `shared/build/reports/androidTests/`.
 - **On an emulator in CI:** run the manual workflow "Android emulator test" from the Actions tab (`workflow_dispatch`). It is not part of the regular checks; the regular CI only compiles the device test (`./gradlew :shared:assembleAndroidDeviceTest`).
