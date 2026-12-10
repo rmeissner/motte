@@ -1,5 +1,3 @@
 package dev.rimeissner.motte.encoding
 
-actual fun ByteArray.keccak(): ByteArray {
-    TODO("Not yet implemented")
-}
+actual fun ByteArray.keccak(): ByteArray = Keccak.keccak256(this)
