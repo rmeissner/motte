@@ -8,13 +8,6 @@ plugins {
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
 
-    // Generated sources (e.g. UniFFI bindings) are not linted
-    extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
-        filter {
-            exclude { it.file.path.contains("/build/generated/") }
-        }
-    }
-
     tasks.withType<Test>().configureEach {
         testLogging {
             events("passed", "skipped", "failed")
