@@ -10,3 +10,4 @@ captures
 local.properties
 xcuserdata
 rust/target
+spike/leansphincs/rust/target

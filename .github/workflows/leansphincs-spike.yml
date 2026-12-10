@@ -1,0 +1,89 @@
+name: leanSPHINCS spike
+
+# Spike: checks the Kotlin and Rust ports of the leanSPHINCS reference signer against vectors from the Python reference
+# and benchmarks them. The results are in each job's summary. Not a required check.
+on:
+  pull_request:
+    paths:
+      - "spike/leansphincs/**"
+      - "shared/src/jvmTest/kotlin/motte/crypto/spike/**"
+      - ".github/workflows/leansphincs-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-vectors:
+    name: Python reference vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Regenerate the vectors with evm/sphincs.py and compare
+        run: |
+          commit=$(sed -nE '1s/.*ethereum\/lean-sphincs@([0-9a-f]{40}).*/\1/p' spike/leansphincs/vectors.txt)
+          git init -q lean-sphincs
+          git -C lean-sphincs fetch -q --depth 1 https://github.com/ethereum/lean-sphincs "$commit"
+          git -C lean-sphincs checkout -q FETCH_HEAD
+          python3 -I spike/leansphincs/gen_vectors.py lean-sphincs/evm/sphincs.py "$commit" vectors.txt | tee timings.txt
+          diff -u spike/leansphincs/vectors.txt vectors.txt
+          {
+            echo "### Python reference (ethereum/lean-sphincs@${commit:0:12})"
+            echo "Regenerated vectors are identical to \`spike/leansphincs/vectors.txt\`."
+            echo '```'
+            cat timings.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  rust:
+    name: Rust port
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: spike/leansphincs/rust -> target
+
+      - name: Tests (Python vectors)
+        working-directory: spike/leansphincs/rust
+        run: cargo test --release
+
+      - name: Benchmark
+        working-directory: spike/leansphincs/rust
+        run: |
+          {
+            echo "### Rust (single-threaded, $(nproc) cores available)"
+            cargo run -q --release --bin bench -- --automated
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  kotlin:
+    name: Kotlin port
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6.4.1
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: rust -> target
+
+      - name: Tests (Python vectors, Keccak cross-check) and benchmark
+        env:
+          LEANSPHINCS_SPIKE_BENCH: "1"
+          LEANSPHINCS_SPIKE_AUTOMATED: "1"
+        run: ./gradlew :shared:jvmTest --tests 'motte.crypto.spike.*'
+
+      - name: Summary
+        run: |
+          {
+            echo "### Kotlin on the JVM (single-threaded)"
+            cat shared/build/spike/kotlin-benchmark.md
+          } | tee -a "$GITHUB_STEP_SUMMARY"

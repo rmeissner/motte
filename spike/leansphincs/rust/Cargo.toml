@@ -1,0 +1,17 @@
+[package]
+name = "leansphincs-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Spike: 1:1 port of the leanSPHINCS Python reference signer (ethereum/lean-sphincs evm/sphincs.py)"
+
+[dependencies]
+sha3 = "0.10"
+# Only for the benchmark: the SPHINCs- signer motte integrates today (a different scheme), at the same commit.
+leansphincs-keccak = { git = "https://github.com/nconsigny/SPHINCS-", rev = "61b63f1aa07c630747db080f65fc5f9e23141d2d" }
+
+[profile.release]
+debug = false
+
+# Not part of the rust/ workspace on purpose: the spike stays out of the production build.
+[workspace]
