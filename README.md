@@ -13,11 +13,7 @@ Motte provides a collection of libraries (the mound) written for Kotlin MPP to b
 
 ## Build prerequisites
 
-Building `shared` also builds the Rust crate in `rust/` (leanSphincs bindings), so a Rust toolchain is required. Install [rustup](https://rustup.rs); the toolchain version pinned in `rust/rust-toolchain.toml` is installed automatically on the first build. The native library of the build host is bundled into the `jvm` target.
-
 The `shared` module also has an Android target (`minSdk` 24), so an Android SDK with platform 36 is required: set `ANDROID_HOME` or put `sdk.dir=/path/to/sdk` into `local.properties`.
-
-The Android library (AAR) bundles the leanSphincs native library for `arm64-v8a`, `armeabi-v7a` and `x86_64`, cross-compiled with the Android NDK. Building it (`./gradlew :shared:assemble`, output in `shared/build/outputs/aar`) needs the NDK version pinned in `gradle/libs.versions.toml` (`ndk`): install it with `sdkmanager --install "ndk;<version>"`. It is found via `ANDROID_NDK_HOME` or `<sdk>/ndk/<version>`. The Rust Android targets are installed by rustup from `rust/rust-toolchain.toml`. `jvmTest` and `ktlintCheck` do not need the NDK. Consumer R8 rules for JNA and the bindings are in `shared/consumer-rules.pro`.
 
 ## Publish to local Maven
 
@@ -68,9 +64,9 @@ val signer = AppSignerManager(
 
 ### Android device test
 
-`shared/src/androidDeviceTest` holds a smoke test that derives a key, signs and verifies with leanSPHINCS on Android and logs the signing time. It still needs the Rust toolchain with the Android targets and the NDK (see [Build prerequisites](#build-prerequisites)).
+`shared/src/androidDeviceTest` holds a smoke test that derives a key, signs and verifies with leanSPHINCS on Android and logs the signing time.
 
-- **On a phone:** enable developer options and USB debugging, connect it over USB and accept the debugging prompt, check that `adb devices` lists it, then run `./gradlew :shared:connectedAndroidDeviceTest`. Use an `arm64-v8a` or `armeabi-v7a` phone, or an `x86_64` emulator; the test report is in `shared/build/reports/androidTests/`.
+- **On a phone:** enable developer options and USB debugging, connect it over USB and accept the debugging prompt, check that `adb devices` lists it, then run `./gradlew :shared:connectedAndroidDeviceTest`. The test report is in `shared/build/reports/androidTests/`.
 - **On an emulator in CI:** run the manual workflow "Android emulator test" from the Actions tab (`workflow_dispatch`). It is not part of the regular checks; the regular CI only compiles the device test (`./gradlew :shared:assembleAndroidDeviceTest`).
 
 ## Encryption of Signing Keys

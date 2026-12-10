@@ -1,6 +1,6 @@
 name: Android emulator test
 
-# Optional smoke test of the leanSphincs native library on an emulator. Manual only, never a required check.
+# Optional smoke test of leanSPHINCS on an emulator. Manual only, never a required check.
 on:
   workflow_dispatch:
 
@@ -22,13 +22,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6.4.1
 
-      # The NDK version is single-sourced in gradle/libs.versions.toml.
-      - name: Install Android NDK
-        run: |
-          ndk=$(sed -nE 's/^ndk = "(.*)"/\1/p' gradle/libs.versions.toml)
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk"
-
-      # Builds both APKs (incl. the Rust cross-compiles) before the emulator boots, so it is not kept idle meanwhile.
+      # Builds both APKs before the emulator boots, so it is not kept idle meanwhile.
       - name: Build Android device test (APK)
         run: ./gradlew :shared:assembleAndroidDeviceTest
 

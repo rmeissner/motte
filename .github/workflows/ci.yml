@@ -22,20 +22,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6.4.1
 
-      # Caches the cargo registry and rust/target (host and Android builds). The key includes the toolchain, Cargo.lock and
-      # rust-toolchain.toml, so a version bump starts a fresh cache.
-      - uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: rust -> target
-
       - name: Lint and unit tests
         run: ./gradlew ktlintCheck jvmTest
-
-      # The NDK version is single-sourced in gradle/libs.versions.toml.
-      - name: Install Android NDK
-        run: |
-          ndk=$(sed -nE 's/^ndk = "(.*)"/\1/p' gradle/libs.versions.toml)
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk"
 
       - name: Build Android library (AAR)
         run: ./gradlew :shared:assemble
@@ -43,12 +31,6 @@ jobs:
       # Only compiles and packages the device test; running it needs an emulator (see android-emulator.yml).
       - name: Build Android device test (APK)
         run: ./gradlew :shared:assembleAndroidDeviceTest
-
-      - name: Rust lint and tests
-        working-directory: rust
-        run: |
-          cargo clippy --all-targets -- -D warnings
-          cargo test --release
 
       - name: Upload test reports
         if: failure()

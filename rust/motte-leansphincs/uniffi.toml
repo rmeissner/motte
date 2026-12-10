@@ -1,3 +1,0 @@
-[bindings.kotlin]
-package_name = "dev.rimeissner.motte.leansphincs.ffi"
-cdylib_name = "motte_leansphincs"
